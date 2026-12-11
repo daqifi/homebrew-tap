@@ -1,0 +1,29 @@
+name: Tests
+
+# Checks the cask on every pull request and on every push to main that changes it.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ["Casks/**", ".github/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  cask:
+    runs-on: macos-latest
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tap this checkout
+        run: |
+          mkdir -p "$(brew --repo)/Library/Taps/daqifi"
+          ln -s "$GITHUB_WORKSPACE" "$(brew --repo)/Library/Taps/daqifi/homebrew-tap"
+          if brew commands | grep -qx trust; then brew trust --tap daqifi/tap; fi
+      - run: brew style --cask daqifi/tap/daqifi
+      - run: brew audit --cask --strict --online daqifi/tap/daqifi
+      - run: brew livecheck --cask daqifi/tap/daqifi

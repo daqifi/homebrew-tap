@@ -1,0 +1,76 @@
+name: Bump cask
+
+# Keeps Casks/daqifi.rb at the latest stable release of daqifi/daqifi-app.
+#
+# The installed app updates itself (Velopack), and the cask says `auto_updates true`, so
+# `brew upgrade` leaves an installed copy alone. The cask version matters for new installs only.
+# So a daily check is enough, and this repository needs no token from the app repository.
+#
+# The first job runs on Linux and only reads the GitHub API. The macOS job runs only when there is
+# a new version, because macOS runners are shared and limited in the daqifi organization.
+
+on:
+  schedule:
+    - cron: "17 14 * * *" # daily, 14:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bump-cask
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      bump: ${{ steps.bump.outputs.bump }}
+      version: ${{ steps.bump.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: bump
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/bump-cask.sh
+
+  update:
+    needs: check
+    if: needs.check.outputs.bump == 'true'
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - name: Change the cask
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/bump-cask.sh
+      - name: Tap this checkout
+        run: |
+          mkdir -p "$(brew --repo)/Library/Taps/daqifi"
+          ln -s "$GITHUB_WORKSPACE" "$(brew --repo)/Library/Taps/daqifi/homebrew-tap"
+          # Homebrew 7 loads casks from a non-official tap only when it is trusted.
+          if brew commands | grep -qx trust; then brew trust --tap daqifi/tap; fi
+      - name: Check the cask
+        run: |
+          brew style --cask daqifi/tap/daqifi
+          # Without --new: the notability rule is for homebrew/cask, not for this tap.
+          brew audit --cask --strict --online daqifi/tap/daqifi
+      - name: Install, check Gatekeeper, uninstall
+        run: |
+          brew install --cask daqifi/tap/daqifi
+          spctl -a -t exec -vv /Applications/DAQiFi.app
+          brew uninstall --cask daqifi/tap/daqifi
+      - name: Commit
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "daqifi ${VERSION}"
+          git push
