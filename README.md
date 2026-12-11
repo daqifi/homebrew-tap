@@ -23,7 +23,9 @@ brew uninstall --cask daqifi
 ```
 
 To also remove your recordings, settings and logs (`~/Library/Application Support/DAQiFi`), add
-`--zap`. That cannot be undone.
+`--zap`. It moves them to the Trash, so back up your recordings first. If you used `--zap` by
+mistake, do not empty the Trash: drag the `DAQiFi` folder from the Trash back to
+`~/Library/Application Support`.
 
 ## How this tap is kept current
 
