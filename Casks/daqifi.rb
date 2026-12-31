@@ -1,9 +1,9 @@
 cask "daqifi" do
   arch arm: "arm64", intel: "x64"
 
-  version "4.1.1"
-  sha256 arm:   "3eda7d64a9c4e0810da3ebf8366f1421ec2dae5823b5d6917f143eaa81990527",
-         intel: "1f26cbe4e1f82f4b37a3f5c2d11a43a57d693b0e97dd1adb0568e16ee5f92ce5"
+  version "4.2.0"
+  sha256 arm:   "e9a2a8244d983faba672f1662f470d58d0802652cdc357fe68b6845a98e90efb",
+         intel: "d4025760e197d4de70a5d829e9c30e59da31f31864f029c9b20995ce0937066d"
 
   url "https://github.com/daqifi/daqifi-app/releases/download/v#{version}/DAQiFi-#{version}-osx-#{arch}.zip"
   name "DAQiFi"
