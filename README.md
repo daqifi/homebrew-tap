@@ -35,7 +35,10 @@ brew uninstall --cask daqifi
 ```
 
 This keeps your recordings, settings and logs, which are in `~/Library/Application Support/DAQiFi`. To move them to the
-Trash too, add `--zap`.
+Trash too, add `--zap`. Back up your recordings first.
+
+If you used `--zap` by mistake, do not empty the Trash: drag the `DAQiFi` folder from there back to
+`~/Library/Application Support`.
 
 ## How this tap stays current
 
@@ -53,10 +56,10 @@ accepts it.
 | [DAQiFi Monitor](https://github.com/daqifi/daqifi-monitor) | Long recordings on the device, collected for you and readable from anywhere (beta) |
 | [DAQiFi Core](https://github.com/daqifi/daqifi-core) | The .NET SDK, and an MCP server for AI assistants |
 | [DAQiFi Python](https://github.com/daqifi/daqifi-python-core) | The Python library, with notebooks, Home Assistant and Node-RED |
-| [DAQiFi for LabVIEW](https://github.com/daqifi/daqifi-labview) | VIs for LabVIEW |
+| [DAQiFi for LabVIEW](https://github.com/daqifi/daqifi-labview) | A module for the Python Node, and VIs |
 | [Nyquist Firmware](https://github.com/daqifi/daqifi-nyquist-firmware) | The firmware that runs on every Nyquist |
 | [Nyquist Hardware](https://github.com/daqifi/daqifi-nyquist-hardware) | Open schematics |
 
 ---
 
-Made by [DAQiFi](https://daqifi.com/) · [Contact](https://daqifi.com/contact) · The app is open source under the [MIT license](https://github.com/daqifi/daqifi-app/blob/main/LICENSE)
+Made by [DAQiFi](https://daqifi.com/) · [Contact](https://daqifi.com/contact-us/) · The app is open source under the [MIT license](https://github.com/daqifi/daqifi-app/blob/main/LICENSE)
