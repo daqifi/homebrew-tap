@@ -57,6 +57,9 @@ jobs:
           # Homebrew 7 loads casks from a non-official tap only when it is trusted.
           if brew commands | grep -qx trust; then brew trust --tap daqifi/tap; fi
       - name: Check the cask
+        env:
+          # The audit asks the GitHub API. Without a token, the runners share a small limit per address.
+          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
         run: |
           brew style --cask daqifi/tap/daqifi
           # Without --new: the notability rule is for homebrew/cask, not for this tap.

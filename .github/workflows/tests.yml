@@ -25,5 +25,10 @@ jobs:
           ln -s "$GITHUB_WORKSPACE" "$(brew --repo)/Library/Taps/daqifi/homebrew-tap"
           if brew commands | grep -qx trust; then brew trust --tap daqifi/tap; fi
       - run: brew style --cask daqifi/tap/daqifi
+      # Both ask the GitHub API. Without a token, the runners share a small limit per address.
       - run: brew audit --cask --strict --online daqifi/tap/daqifi
+        env:
+          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
       - run: brew livecheck --cask daqifi/tap/daqifi
+        env:
+          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
